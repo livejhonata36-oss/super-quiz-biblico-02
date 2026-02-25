@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Quiz Bíblico</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    text-align:center;
+    color:white;
+    background: linear-gradient(-45deg, #00c6ff, #0072ff, #6a11cb, #2575fc);
+    background-size: 400% 400%;
+    animation: fundoAnimado 10s ease infinite;
+}
+
+@keyframes fundoAnimado{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+h1{
+    margin-top:40px;
+    font-size:30px;
+    text-shadow:0 0 20px #00ffff;
+}
+
+.container{
+    margin-top:40px;
+}
+
+button{
+    width:80%;
+    padding:15px;
+    margin:15px;
+    border:none;
+    border-radius:20px;
+    font-size:18px;
+    background: rgba(255,255,255,0.2);
+    color:white;
+    cursor:pointer;
+    backdrop-filter: blur(5px);
+    box-shadow:0 0 15px #00ffff;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 25px #00ffff;
+}
+
+.quiz{
+    display:none;
+    margin-top:30px;
+}
+
+.progress{
+    width:80%;
+    height:10px;
+    background:rgba(255,255,255,0.3);
+    margin:20px auto;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#00ffff;
+    transition:0.5s;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📖 Super Quiz Bíblico 🔥</h1>
+
+<div id="menu" class="container">
+    <h2>Escolha o Nível</h2>
+    <button onclick="startQuiz(1)">Level 1 - Fácil</button>
+    <button onclick="startQuiz(2)">Level 2 - Médio</button>
+    <button onclick="startQuiz(3)">Level 3 - Difícil</button>
+    <button onclick="startQuiz(4)">Level 4 - Extremo</button>
+    <button onclick="startQuiz(5)">Level 5 - Impossível</button>
+</div>
+
+<div id="quiz" class="quiz">
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+</div>
+
+<script>
+let currentLevel = 1;
+let currentQuestion = 0;
+
+const questions = {
+1:[
+{q:"Quem criou o mundo?",a:["Moisés","Deus","Pedro","Abraão"],c:1},
+{q:"Quem foi engolido por um grande peixe?",a:["Jonas","Davi","Paulo","Noé"],c:0},
+{q:"Quem construiu a arca?",a:["Abraão","Noé","Moisés","Salomão"],c:1},
+{q:"Quem derrotou Golias?",a:["Davi","Saul","Pedro","Jacó"],c:0},
+{q:"Quem foi o primeiro homem?",a:["Adão","Caim","Abel","Noé"],c:0}
+],
+
+2:[
+{q:"Quem abriu o Mar Vermelho?",a:["Josué","Moisés","Elias","Paulo"],c:1},
+{q:"Quantos discípulos Jesus tinha?",a:["10","11","12","13"],c:2},
+{q:"Quem traiu Jesus?",a:["Pedro","Judas","João","Tiago"],c:1},
+{q:"Onde Jesus nasceu?",a:["Jerusalém","Belém","Nazaré","Roma"],c:1},
+{q:"Qual o último livro da Bíblia?",a:["Apocalipse","Gênesis","Salmos","Êxodo"],c:0}
+],
+
+3:[
+{q:"Quem subiu ao céu num redemoinho?",a:["Elias","Eliseu","Paulo","Isaías"],c:0},
+{q:"Quem interpretou o sonho do faraó?",a:["José","Daniel","Moisés","Davi"],c:0},
+{q:"Quem ficou na cova dos leões?",a:["Daniel","Pedro","Elias","Samuel"],c:0},
+{q:"Quem escreveu muitos Salmos?",a:["Salomão","Davi","Moisés","Paulo"],c:1},
+{q:"Quem era cobrador de impostos?",a:["Mateus","João","Tiago","Elias"],c:0}
+],
+
+4:[
+{q:"Quem foi mãe de Samuel?",a:["Ana","Sara","Rebeca","Maria"],c:0},
+{q:"Quem substituiu Judas?",a:["Paulo","Matias","Barnabé","Lucas"],c:1},
+{q:"Quem teve a visão do Apocalipse?",a:["Pedro","João","Tiago","Paulo"],c:1},
+{q:"Qual gigante Davi venceu?",a:["Golias","Sansão","Caim","Esaú"],c:0},
+{q:"Quem foi lançado na fornalha?",a:["Sadraque","Pedro","Davi","Isaías"],c:0}
+],
+
+5:[
+{q:"Qual rei escreveu Eclesiastes?",a:["Davi","Salomão","Saul","Josias"],c:1},
+{q:"Quem reconstruiu os muros de Jerusalém?",a:["Neemias","Esdras","Isaías","Daniel"],c:0},
+{q:"Quem foi pai de João Batista?",a:["Zacarias","José","Abraão","Jacó"],c:0},
+{q:"Quem viu a sarça ardente?",a:["Moisés","Elias","Paulo","Noé"],c:0},
+{q:"Quem foi o primeiro mártir?",a:["Estêvão","Pedro","Paulo","Tiago"],c:0}
+]
+};
+
+function startQuiz(level){
+    currentLevel = level;
+    currentQuestion = 0;
+    document.getElementById("menu").style.display="none";
+    document.getElementById("quiz").style.display="block";
+    showQuestion();
+}
+
+function showQuestion(){
+    const q = questions[currentLevel][currentQuestion];
+    document.getElementById("question").innerText = q.q;
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML="";
+    q.a.forEach((ans,i)=>{
+        const btn=document.createElement("button");
+        btn.innerText=ans;
+        btn.onclick=()=>checkAnswer(i);
+        answersDiv.appendChild(btn);
+    });
+    updateProgress();
+}
+
+function checkAnswer(i){
+    if(i===questions[currentLevel][currentQuestion].c){
+        alert("✅ Correto!");
+    }else{
+        alert("❌ Errado!");
+    }
+    currentQuestion++;
+    if(currentQuestion<questions[currentLevel].length){
+        showQuestion();
+    }else{
+        alert("🎉 Fim do nível!");
+        location.reload();
+    }
+}
+
+function updateProgress(){
+    let percent=((currentQuestion)/questions[currentLevel].length)*100;
+    document.getElementById("progressBar").style.width=percent+"%";
+}
+</script>
+
+</body>
+</html>
